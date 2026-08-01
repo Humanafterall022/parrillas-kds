@@ -1,0 +1,11 @@
+{
+  "name": "Parrillas Kandy - Comandas",
+  "short_name": "Kandy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#3E2723",
+  "theme_color": "#BF5B3D",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

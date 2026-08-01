@@ -1,0 +1,25 @@
+{
+  "name": "parrillas-kandy-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "db:init": "node src/prisma/init-sqlite.js",
+    "seed": "node src/prisma/seed.js",
+    "db:reset": "node src/prisma/reset.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "parrillas-kandy-comandas": "file:..",
+    "prisma": "^6.9.0",
+    "socket.io": "^4.8.1"
+  }
+}

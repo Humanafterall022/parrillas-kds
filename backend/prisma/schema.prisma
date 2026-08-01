@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id           Int          @id @default(autoincrement())
+  nombre       String
+  username     String       @unique
+  passwordHash String
+  activo       Boolean      @default(true)
+  roles        UsuarioRol[]
+  auditorias   Auditoria[]
+  movimientos  MovimientoCaja[]
+}
+
+model Rol {
+  id       Int          @id @default(autoincrement())
+  nombre   String       @unique
+  usuarios UsuarioRol[]
+}
+
+model UsuarioRol {
+  usuarioId Int
+  rolId     Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rol       Rol     @relation(fields: [rolId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, rolId])
+}
+
+model Mesa {
+  id       Int       @id @default(autoincrement())
+  numero   Int       @unique
+  estado   String    @default("LIBRE")
+  comandas Comanda[]
+  ventas   Venta[]
+}
+
+model Producto {
+  id       Int              @id @default(autoincrement())
+  nombre   String
+  categoria String
+  precio   Decimal
+  activo   Boolean          @default(true)
+  detalles DetalleComanda[]
+}
+
+model Comanda {
+  id            Int              @id @default(autoincrement())
+  mesaId        Int
+  estado        String           @default("PENDIENTE")
+  fechaCreacion DateTime         @default(now())
+  mesa          Mesa             @relation(fields: [mesaId], references: [id])
+  detalles      DetalleComanda[]
+  ventaId       Int?
+  venta         Venta?           @relation(fields: [ventaId], references: [id], onDelete: SetNull)
+}
+
+model DetalleComanda {
+  id          Int      @id @default(autoincrement())
+  comandaId   Int
+  productoId  Int
+  cantidad    Int
+  observacion String?
+  estado      String   @default("PENDIENTE")
+  comanda     Comanda  @relation(fields: [comandaId], references: [id], onDelete: Cascade)
+  producto    Producto @relation(fields: [productoId], references: [id])
+}
+
+model Auditoria {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int?
+  accion    String
+  motivo    String
+  fecha     DateTime @default(now())
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+}
+
+model Venta {
+  id         Int      @id @default(autoincrement())
+  mesaId     Int
+  total      Decimal
+  metodoPago String
+  fecha      DateTime @default(now())
+  mesa       Mesa     @relation(fields: [mesaId], references: [id])
+  comandas   Comanda[]
+}
+
+model CierreDiario {
+  id           Int      @id @default(autoincrement())
+  totalVentas  Decimal
+  totalEntradas Decimal @default(0)
+  totalSalidas Decimal @default(0)
+  saldoCaja    Decimal @default(0)
+  operaciones  Int     @default(0)
+  fecha        DateTime @default(now())
+}
+
+model MovimientoCaja {
+  id        Int      @id @default(autoincrement())
+  tipo      String
+  concepto  String
+  monto     Decimal
+  usuarioId Int?
+  fecha     DateTime @default(now())
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+}
